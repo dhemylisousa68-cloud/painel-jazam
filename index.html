@@ -1796,7 +1796,7 @@ function applyMixDelta(r){
   return {up,add};
 }
 function mixFam(d){const s=norm(d).replace(/^JAZAM\s+/,'');
-  return /^AMEND/.test(s)?'Amendoim':/^COLORETI/.test(s)?'Coloreti':/^DUCREM/.test(s)?'Ducrem':/^CHOCOMAIS/.test(s)?'Chocomais':/^CROC/.test(s)?'Crocante':/^TETOP/.test(s)?'Tetop':/^PACOQ/.test(s)?'Paçoquita':/^MOLEC/.test(s)?'Molecão':/^BOMBOM/.test(s)?'Bombom':/^PINGO/.test(s)?'Pingo de Leite':/^GRANULADO/.test(s)?'Granulado':'Outros'}
+  return /^AMEND/.test(s)?'Amendoim':/^COLORETI/.test(s)?'Coloreti':/^DUCREM/.test(s)?'Ducrem':/^CHOCOMAIS/.test(s)?'Chocomais':/^CROC/.test(s)?'Crocante':/^TETOP/.test(s)?'Tetop':/^PACOQ/.test(s)?'Paçoquita':/^MOLEC/.test(s)?'Molecão':/^BOMBOM/.test(s)?'Bombom':/^PINGO/.test(s)?'Pingo de Leite':/^GRANULADO/.test(s)?'Granulado':/^CHOKISS/.test(s)?'Coloreti':'Outros'}
 function mixFilial(c){const w={};for(const l of c.links){const f=FILIAL_SUP[supCode(l.si)];if(!f)continue;w[f]=(w[f]||0)+sum(l.m)+1}
   const k=Object.keys(w).sort((a,b)=>w[b]-w[a]);return k.length?+k[0]:0}
 function mixRamo(ramo){if(MIXRAMO.has(ramo))return MIXRAMO.get(ramo);let n=0;const by={};
