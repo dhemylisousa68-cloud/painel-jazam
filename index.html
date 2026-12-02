@@ -566,7 +566,14 @@ body.vgeral .navcard{display:none}
     </div>
   </section>
 
-  <section id="secInd" class="vsec" style="display:grid;gap:14px" hidden>
+  <section id="secSkuCat" class="vsec" style="display:grid;gap:14px" hidden>
+  <div class="viewhead"><div><h2>SKUs por categoria</h2><p>Como os SKUs do catálogo Jazam se dividem em categorias (família pelo início do nome do produto), com a curva A, B ou C e a presença no estoque das filiais 3, 9 e 11. Não depende dos filtros de cima.</p></div>
+  <div class="actions"><button class="btn" type="button" id="skCsv">Baixar lista (CSV)</button></div></div>
+  <div class="kpis" id="skKpis"></div>
+  <div class="card"><div class="scroll"><table><thead id="skHead"></thead><tbody id="skBody"></tbody></table></div><div class="foot"><span id="skNote"></span></div></div>
+  <div id="skList" style="display:grid;gap:14px"></div>
+</section>
+<section id="secInd" class="vsec" style="display:grid;gap:14px" hidden>
     <div class="viewhead">
       <div><h2 id="inTitle">Indústrias x Jazam</h2><p>Ranking das indústrias pela venda no período, com a Jazam em destaque. Para cada indústria: quantos clientes compram, quantos desses também compram Jazam e quantos ainda não compram (oportunidade). Segue os filtros de diretoria, gerência, supervisão, RCA, cidade e período.</p></div>
       <div class="actions"><div class="seg" id="inBase" aria-label="Indústrias"></div><button class="btn" type="button" data-export="industrias">Exportar para Excel</button></div>
@@ -664,8 +671,7 @@ const VIEWS={
 const TABS=[['g','Visão geral'],['geral','Visão geral','Equipe, RCA e SKU/PDV'],
   ['g','Oportunidades'],['doce','Sem Jazam · compram doce','Principal oportunidade'],['prim','Sem Jazam · todos','Ativos que nunca compraram'],['parado','Jazam parado','Compraram e pararam'],['jazam','Já atendemos com Jazam','Top clientes Jazam'],
   ['g','Bases e listas'],['bomb','Bombonieres','Atacados de doce'],['bomat','Bombonieres e atacados','Top clientes'],['eqtop','Top 20 por equipe','Compra doce x Jazam'],['cory','Base Cory','Fornecedores 13 e 14'],['arcor','Base Arcor e Bagley','Fornecedores 31 e 1010'],['mdlz','Base Mondelez','Fornecedor 86'],
-  ['g','Análises'],['vendas','Vendas','Mês atual e período'],['industrias','Indústrias x Jazam','Ranking comparativo'],['cidades','Cidades','Mapa de oportunidades'],['equipes','Comparativo','% da carteira com Jazam'],
-  ['g','Ação'],['rota','Roteiro do dia','Rota do RCA'],['plano','Plano de ação','Combinado por cliente'],['metas','Metas','Meta x realizado']];
+  ['g','Análises'],['vendas','Vendas','Mês atual e período'],['industrias','Indústrias x Jazam','Ranking comparativo'],['cidades','Cidades','Mapa de oportunidades'],['equipes','Comparativo','% da carteira com Jazam'],['skucat','SKUs por categoria','Mix Jazam por família'], ['g','Ação'],['rota','Roteiro do dia','Rota do RCA'],['plano','Plano de ação','Combinado por cliente'],['metas','Metas','Meta x realizado']];
 const PSTATUS=[['A trabalhar','p-neutral'],['Agendado','p-info'],['Visitado','p-warn'],['Positivou','p-ok'],['Recusou','p-no'],['Sem crédito','p-bad']];
 const PCLS=Object.fromEntries(PSTATUS);
 
@@ -1552,11 +1558,44 @@ function renderTabs(){setTimeout(renderHomebar,0);
   $('tabs').innerHTML=TABS.filter(t=>t[0]!=='g'&&GRUPO_DE[t[0]]===st.grp).map(t=>`<button class="tab" role="tab" data-v="${t[0]}" aria-selected="${st.view===t[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></button>`).join('');
 }
 function renderPer(){$('fPer').innerHTML=['mes','tri','sem','ano'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${st.per===p}">${perLabel(p)}</button>`).join('')+calBtn()}
+function skuCatData(){
+  if(!MIX||!MIX.prods)return null;
+  const ORD=['Coloreti','Ducrem','Amendoim','Paçoquita','Chocomais','Crocante','Granulado','Pingo de Leite','Tetop','Molecão','Bombom','Outros'];
+  const F=[3,9,11],fams=new Map();
+  for(const [cod,p] of Object.entries(MIX.prods)){
+    const fam=mixFam(p[0]);let cv='';const q={};
+    for(const f of F){const e=MIX.est&&MIX.est[f]&&MIX.est[f][cod];q[f]=!!(e&&e[0]>0);if(!cv&&e&&/^[ABC]$/i.test(e[4]||''))cv=e[4].toUpperCase()}
+    if(!fams.has(fam))fams.set(fam,[]);
+    fams.get(fam).push({cod,nome:p[0].replace(/^JAZAM\s+/i,''),emb:p[1]||'',cv,q});
+  }
+  const list=[...fams.entries()].sort((a,b)=>{const ia=ORD.indexOf(a[0]),ib=ORD.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib)||b[1].length-a[1].length}).map(([n,s])=>({n,s:s.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))}));
+  return {list,total:Object.keys(MIX.prods).length,F};
+}
+function renderSkuCat(){
+  const d=skuCatData();
+  if(!d){$('skKpis').innerHTML='';$('skBody').innerHTML='<tr><td class="empty">Dados de SKU não carregados.</td></tr>';$('skList').innerHTML='';return}
+  const {list,total,F}=d,mx=Math.max(1,...list.map(x=>x.s.length));
+  const cnt=(s,f)=>s.filter(x=>x.q[f]).length,cur=(s,c)=>s.filter(x=>x.cv===c).length;
+  const dt=MIX.atualizado||MIX.dt||'';
+  $('skKpis').innerHTML=[[int.format(total),'SKUs no catálogo do painel'],[int.format(list.length),'categorias'],...F.map(f=>[int.format(list.reduce((a,x)=>a+cnt(x.s,f),0)),'SKUs com estoque na filial '+f])].map(([v,l])=>`<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`).join('');
+  $('skHead').innerHTML='<tr><th>Categoria</th><th class="r">SKUs</th><th class="r">% do total</th><th>Participação</th><th class="r">Curva A</th><th class="r">B</th><th class="r">C</th><th class="r">Sem curva</th>'+F.map(f=>`<th class="r">Fil. ${f}</th>`).join('')+'</tr>';
+  $('skBody').innerHTML=list.map(x=>{const n=x.s.length,a=cur(x.s,'A'),b=cur(x.s,'B'),c=cur(x.s,'C');
+    return `<tr><td><a href="#sk-${esc(x.n)}" data-skgo="${esc(x.n)}"><b>${esc(x.n)}</b></a></td><td class="r num">${n}</td><td class="r num">${(n/total*100).toFixed(1).replace('.',',')}%</td><td><div class="gbar"><i style="width:${Math.round(n/mx*100)}%"></i></div></td><td class="r num">${a}</td><td class="r num">${b}</td><td class="r num">${c}</td><td class="r num">${n-a-b-c}</td>${F.map(f=>`<td class="r num">${cnt(x.s,f)}</td>`).join('')}</tr>`}).join('');
+  $('skNote').textContent='Categoria pelo início do nome do produto, a mesma regra do mix. "Fil." = SKUs da categoria com estoque positivo na filial. Lista e estoque de '+dt+'.';
+  $('skList').innerHTML=list.map(x=>`<div class="card" id="sk-${esc(x.n)}"><div class="foot" style="justify-content:flex-start;gap:10px"><h3 style="color:var(--ink)">${esc(x.n)}</h3><span>${x.s.length} SKUs</span></div><div class="scroll"><table class="ftbl"><thead><tr><th>Código</th><th>Produto</th><th>Embalagem</th><th>Curva</th>${F.map(f=>`<th class="r">Fil. ${f}</th>`).join('')}</tr></thead><tbody>${x.s.map(s=>`<tr><td class="num">${esc(s.cod)}</td><td>${esc(s.nome)}</td><td>${esc(s.emb)}</td><td>${s.cv?`<span class="pill cv-${s.cv}">Curva ${s.cv}</span>`:'<span class="muted small">Sem curva</span>'}</td>${F.map(f=>`<td class="r">${s.q[f]?'<b class="okt">✓</b>':'<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('[data-skgo]');
+  if(a){e.preventDefault();const el=document.getElementById('sk-'+a.getAttribute('data-skgo'));if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target&&e.target.id==='skCsv'){const d=skuCatData();if(!d)return;const rows=[['Categoria','Codigo','Produto','Embalagem','Curva',...d.F.map(f=>'Filial '+f)]];for(const x of d.list)for(const s of x.s)rows.push([x.n,s.cod,s.nome,s.emb,s.cv,...d.F.map(f=>s.q[f]?'sim':'nao')]);
+    const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+    try{const b=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='jazam_skus_por_categoria.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){}}
+});
 function renderView(){document.body.classList.toggle('vgeral',st.view==='geral');
   renderTabs();
-  const sec={rota:'secRota',plano:'secPlano',metas:'secMetas',cidades:'secCidades',equipes:'secEquipes',eqtop:'secEqTop',vendas:'secVendas',industrias:'secInd',geral:'secGeral'}[st.view]||'secRank';
+  const sec={rota:'secRota',plano:'secPlano',metas:'secMetas',cidades:'secCidades',equipes:'secEquipes',eqtop:'secEqTop',vendas:'secVendas',industrias:'secInd',skucat:'secSkuCat',geral:'secGeral'}[st.view]||'secRank';
   document.querySelectorAll('.vsec').forEach(s=>s.hidden=s.id!==sec);
-  if(sec==='secGeral')renderGeral();else if(sec==='secInd')renderInd();else
+  if(sec==='secGeral')renderGeral();else if(sec==='secSkuCat')renderSkuCat();else if(sec==='secInd')renderInd();else
   if(sec==='secVendas')renderVendas();else
   if(sec==='secEqTop')renderEqTop();else
   if(sec==='secCidades')renderCidades();else if(sec==='secEquipes')renderEquipes();else
