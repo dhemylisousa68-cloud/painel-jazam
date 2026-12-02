@@ -568,6 +568,7 @@ body.vgeral .navcard{display:none}
 
   <section id="secProdutos" class="vsec" style="display:grid;gap:14px" hidden>
 <style>
+.g-pr .hbico{background:var(--brand-yel-soft);color:var(--md)}
 .prgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
 .prcat{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--ink);text-align:left;font-size:13.5px}
 .prcat:hover{background:var(--soft)}
@@ -591,7 +592,7 @@ body.vgeral .navcard{display:none}
   </div>
 </section>
 <section id="secSkuCat" class="vsec" style="display:grid;gap:14px" hidden>
-  <div class="viewhead"><div><h2>SKUs por categoria</h2><p>Como os SKUs do catálogo Jazam se dividem em categorias (família pelo início do nome do produto), com a curva A, B ou C e a presença no estoque das filiais 3, 9 e 11. Não depende dos filtros de cima.</p></div>
+  <div class="viewhead"><div><h2>Categorias</h2><p>Como os SKUs do catálogo Jazam se dividem em categorias (família pelo início do nome do produto), com a curva A, B ou C e a presença no estoque das filiais 3, 9 e 11. Não depende dos filtros de cima.</p></div>
   <div class="actions"><button class="btn" type="button" id="skCsv">Baixar lista (CSV)</button></div></div>
   <div class="kpis" id="skKpis"></div>
   <div class="card"><div class="scroll"><table><thead id="skHead"></thead><tbody id="skBody"></tbody></table></div><div class="foot"><span id="skNote"></span></div></div>
@@ -695,7 +696,7 @@ const VIEWS={
 const TABS=[['g','Visão geral'],['geral','Visão geral','Equipe, RCA e SKU/PDV'],
   ['g','Oportunidades'],['doce','Sem Jazam · compram doce','Principal oportunidade'],['prim','Sem Jazam · todos','Ativos que nunca compraram'],['parado','Jazam parado','Compraram e pararam'],['jazam','Já atendemos com Jazam','Top clientes Jazam'],
   ['g','Bases e listas'],['bomb','Bombonieres','Atacados de doce'],['bomat','Bombonieres e atacados','Top clientes'],['eqtop','Top 20 por equipe','Compra doce x Jazam'],['cory','Base Cory','Fornecedores 13 e 14'],['arcor','Base Arcor e Bagley','Fornecedores 31 e 1010'],['mdlz','Base Mondelez','Fornecedor 86'],
-  ['g','Análises'],['vendas','Vendas','Mês atual e período'],['industrias','Indústrias x Jazam','Ranking comparativo'],['cidades','Cidades','Mapa de oportunidades'],['equipes','Comparativo','% da carteira com Jazam'],['produtos','Produtos','Estoque por filial e categoria'],['skucat','SKUs por categoria','Mix Jazam por família'], ['g','Ação'],['rota','Roteiro do dia','Rota do RCA'],['plano','Plano de ação','Combinado por cliente'],['metas','Metas','Meta x realizado']];
+  ['g','Produtos e categorias'],['produtos','Produtos','Estoque por filial e categoria'],['skucat','Categorias','SKUs por categoria'], ['g','Análises'],['vendas','Vendas','Mês atual e período'],['industrias','Indústrias x Jazam','Ranking comparativo'],['cidades','Cidades','Mapa de oportunidades'],['equipes','Comparativo','% da carteira com Jazam'], ['g','Ação'],['rota','Roteiro do dia','Rota do RCA'],['plano','Plano de ação','Combinado por cliente'],['metas','Metas','Meta x realizado']];
 const PSTATUS=[['A trabalhar','p-neutral'],['Agendado','p-info'],['Visitado','p-warn'],['Positivou','p-ok'],['Recusou','p-no'],['Sem crédito','p-bad']];
 const PCLS=Object.fromEntries(PSTATUS);
 
@@ -1574,7 +1575,7 @@ $('btnInAll').addEventListener('click',()=>{st.inAll=!st.inAll;renderView()});
 
 /* ---------- render geral ---------- */
 /* grupos de abas: Oportunidades, Análises e Ação; cada grupo lembra a última aba aberta */
-const GRUPOS=[['ge','Visão geral'],['op','Oportunidades'],['ba','Bases e listas'],['an','Análises'],['ac','Ação']];
+const GRUPOS=[['ge','Visão geral'],['op','Oportunidades'],['ba','Bases e listas'],['pr','Produtos e categorias'],['an','Análises'],['ac','Ação']];
 const GRUPO_DE={};(function(){let g=null;for(const t of TABS){if(t[0]==='g'){g=GRUPOS.find(x=>x[1]===t[1])[0];continue}GRUPO_DE[t[0]]=g}})();
 function renderTabs(){setTimeout(renderHomebar,0);
   st.grp=GRUPO_DE[st.view]||st.grp;st.last[st.grp]=st.view;
@@ -1908,7 +1909,7 @@ async function supaBoot(){
 const HB_ICON={
   op:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
   ba:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>',
-  an:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>',
+  pr:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>',an:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>',
   ac:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12.5 3 3 5-6"/></svg>'};
 const HB_CHEV='<svg class="hbchev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 let hbOpen='';
