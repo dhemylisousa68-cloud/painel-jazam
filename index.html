@@ -880,15 +880,15 @@ function renderRank(){
   $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`).join('');
   const secH=(st.view==='bomb'||st.view==='bomat'||st.view==='prim')?'Indústrias no período':'Média Jazam por mês com compra';
   /* venda Jazam de cada cliente em todas as abas (na aba Jazam ela já é a métrica principal) */
-  const colJz=st.view!=='jazam',indCol=(st.view==='bomb'||st.view==='bomat'||st.view==='prim');
-  $('rHead').innerHTML=`<tr><th>#</th><th>Cliente</th><th>RCA</th><th>Situação</th><th class="r">${esc(V.metric)} ${perLabel(st.per,true)}</th><th class="r">Média Jazam/mês (trim.)</th>${nm>1?'<th>Meses c/ compra</th>':''}<th>Jan–${MES[M-1]}</th>${colJz?`<th class="r">Venda Jazam ${perLabel(st.per,true)}</th>`:''}${indCol?`<th class="r">${secH}</th>`:''}<th>Plano</th></tr>`;
+  const colJz=st.view!=='jazam',indCol=(st.view==='bomb'||st.view==='bomat'||st.view==='prim');const IND=st.view==='cory'||st.view==='arcor'||st.view==='mdlz';
+  $('rHead').innerHTML=`<tr><th>#</th><th>Cliente</th><th>RCA</th><th>Situação</th><th class="r">${IND?'Média de compra '+esc(V.metric):esc(V.metric)+' '+perLabel(st.per,true)}</th><th class="r">Média Jazam/mês (trim.)</th>${nm>1?'<th>Meses c/ compra</th>':''}<th>Jan–${MES[M-1]}</th>${colJz?`<th class="r">Venda Jazam ${perLabel(st.per,true)}</th>`:''}${indCol?`<th class="r">${secH}</th>`:''}<th>Plano</th></tr>`;
   const show=st.all?L.ranked.slice(0,600):top20;
   $('rBody').innerHTML=show.length?show.map((x,i)=>{const c=x.c,s=gStatusLista(c),ri=topRca(c,V.pred);
     return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${i+1}</td>
     <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>
     <td class="small">${ri===null?'—':esc(D.rcas[ri])}</td>
     <td><div class="stack"><span class="pill ${s.cls}">${esc(s.txt)}</span>${credPill(c)}</div></td>
-    <td class="r num"><b>${R0(x.v)}</b></td><td class="r num">${gMediaJz(c)}</td>
+    <td class="r num"><b>${IND?R0(x.v/nm):R0(x.v)}</b></td><td class="r num">${gMediaJz(c)}</td>
     ${nm>1?`<td><span class="dots" title="${x.months} de ${nm} meses">${ix.map(k=>`<i class="${x.mon[k]>0?'on':''}"></i>`).join('')}</span> <span class="small muted">${x.months}/${nm}</span></td>`:''}
     <td>${spark(x.mon,ix,V.col)}</td>${colJz?`<td class="r num">${jzCell(c,ix)}</td>`:''}${indCol?`<td class="r num">${secCell(c,ix)}</td>`:''}<td>${planoPill(c)||'<span class="muted small">—</span>'}</td></tr>`}).join('')
     :`<tr><td colspan="${(colJz?11:10)-(nm>1?0:1)-(indCol?0:1)}" class="empty">Nenhum cliente com compra no período para esse filtro.</td></tr>`;
