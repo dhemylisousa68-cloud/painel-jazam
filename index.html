@@ -1770,7 +1770,7 @@ if(MIX&&MIX.metas&&META_POS_MANUAL[MIX.metasMes]){for(const [sup,rcas] of Object
 const FILIAL_SUP={3:3,4:3,14:3,120:3,12:11,50:11,121:11,24:9,96:9,122:9};
 const FILIAL_TXT={3:'Filial 3 · Sudoeste, Sertão e Sudoeste II',9:'Filial 9 · Oeste',11:'Filial 11 · Sul e Extremo Sul'};
 const MIXCOV=MIX?new Set(MIX.cov.map(String)):new Set(); const MIXMES=()=>(MIX&&MIX.cols?MIX.cols:[0,1,2]).map(k=>MES[M-3+k].toLowerCase()).join(' e ');
-const mixSt={tab:'op',fil:0,fam:'',cod:null,auto:0};
+const mixSt={tab:'op',fil:0,fam:'',cv:'',cod:null,auto:0};
 let MIXRAMO=new Map();
 const R2=v=>(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 /* vendas Jazam: só a 8281; nos meses que ela cobre (MIX.cols), o valor do painel é o dela */
@@ -1828,7 +1828,7 @@ function mixHTML(c){
   const all=Object.keys(est).map(p=>({p,e:est[p],b:!!bought(p)})).sort((a,b)=>b.e[1]-a.e[1]);
   const base=mixSt.tab==='op'?op:mixSt.tab==='ja'?ja:all;
   const fams=[...new Set(base.map(x=>fam(x.p)))].sort();if(mixSt.fam&&!fams.includes(mixSt.fam))mixSt.fam='';
-  const list=mixSt.fam?base.filter(x=>fam(x.p)===mixSt.fam):base;
+  const list=base.filter(x=>(!mixSt.fam||fam(x.p)===mixSt.fam)&&(!mixSt.cv||(mixSt.cv==='S'?!cur(x.p):cur(x.p)===mixSt.cv)));
   const pill=e=>!e?'<span class="pill p-bad">Sem estoque</span>':e[1]>=5?'<span class="pill p-ok">Em estoque</span>':'<span class="pill p-warn">Pouco estoque</span>';
   const stk=e=>e?`<b>${int.format(e[1])}</b> cx <span class="muted">· ${int.format(e[0])} un</span>`:'–';
   const sku=(p)=>`${esc(p)} · ${esc(nome(p))}<br><span class="tag j">${esc(fam(p))}</span>`;
@@ -1847,16 +1847,17 @@ function mixHTML(c){
     ${cov?'':`<div class="callout bad"><b>Cliente fora da planilha de SKUs</b><span>Ele não está entre os ${int.format(MIXCOV.size)} clientes da planilha, então o que já compra de Jazam não aparece aqui. Confirme antes de ofertar.</span></div>`}
     <div class="mixkpi">${kp(int.format(Object.keys(est).length),'SKUs com estoque na filial '+fil)}${kp(int.format(ja.length),'SKUs que o cliente já compra ('+MIXMES()+')')}${kp(int.format(op.length),'Oportunidades com estoque')}</div>
     <div class="seg mixtabs"><button type="button" data-mixtab="op" aria-pressed="${mixSt.tab==='op'}">Oferecer<span class="ct">${op.length}</span></button><button type="button" data-mixtab="ja" aria-pressed="${mixSt.tab==='ja'}">Já compra<span class="ct">${ja.length}</span></button><button type="button" data-mixtab="est" aria-pressed="${mixSt.tab==='est'}">Estoque da filial<span class="ct">${all.length}</span></button></div>
+    <div class="mixchips">${[['','Todas as curvas'],['A','Curva A'],['B','Curva B'],['C','Curva C'],['S','Sem curva']].map(([k,n])=>`<button type="button" class="chip" data-mixcv="${k}" aria-pressed="${mixSt.cv===k}">${n}</button>`).join('')}</div>
     <div class="mixchips"><button type="button" class="chip" data-mixfam="" aria-pressed="${!mixSt.fam}">Todas</button>${fams.map(f=>`<button type="button" class="chip" data-mixfam="${esc(f)}" aria-pressed="${mixSt.fam===f}">${esc(f)}</button>`).join('')}</div>
     <div class="mixbody scroll">${body}</div>
     <div class="mixfoot small muted">Vendas: ${esc(MIX.src)} (${MIXMES()}/26) · Estoque: ${esc(MIX.estSrc)}, posição de ${esc(MIX.dt)}. Curva A, B ou C mostra quanto o produto vende no geral; a lista segue essa ordem e, em empate, os clientes do mesmo ramo que já compram. Compras fora de ${MIXMES()} não entram.</div>`;
 }
 function paintMix(){const c=st.cli,f=$('mixFloat');if(!f)return;if(!c||!MIX){f.hidden=true;return}f.hidden=false;const h=mixHTML(c);f.innerHTML=h;const n=$('mixNarrow');if(n)n.innerHTML=h}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mixtab],[data-mixfil],[data-mixfam],[data-mixclose]');if(!b||!st.cli)return;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mixtab],[data-mixfil],[data-mixfam],[data-mixcv],[data-mixclose]');if(!b||!st.cli)return;
   if(b.hasAttribute('data-mixclose')){closeCli();return}
   if(b.dataset.mixtab){mixSt.tab=b.dataset.mixtab;mixSt.fam=''}
   if(b.dataset.mixfil){mixSt.fil=+b.dataset.mixfil;mixSt.fam=''}
-  if('mixfam' in b.dataset)mixSt.fam=b.dataset.mixfam;
+  if('mixfam' in b.dataset)mixSt.fam=b.dataset.mixfam;if('mixcv' in b.dataset)mixSt.cv=b.dataset.mixcv;
   paintMix()});
 
 /* ---------- planos compartilhados no Supabase (só fora do Claude): todos leem, só editores da lista gravam ---------- */
