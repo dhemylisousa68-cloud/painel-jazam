@@ -713,7 +713,7 @@ const parseNum=v=>{if(typeof v==='number')return v;const s=String(v??'').trim();
 const fornName=f=>f===49?'Jazam':isC(f)?'Cory '+f:f===31?'Arcor (31)':f===1010?'Bagley (1010)':f===86?'Mondelez (86)':'Fornecedor '+f;
 const fornCls=f=>isJ(f)?'j':isC(f)?'c':isA(f)?'a':isM(f)?'m':'';
 const sum=a=>a.reduce((s,x)=>s+x,0);
-const supCode=si=>parseInt(D.sups[si])||0;
+const supCode=si=>parseInt(D.sups[si])||0; const rcaTxt=ri=>{const n=String(D.rcas[ri]||'').replace(/ - .*$/,'').split(' ').slice(0,2).join(' ');return (D.rcaCodes[ri]?D.rcaCodes[ri]+' · ':'')+n};
 const rcaLabel=ri=>(D.rcaCodes&&D.rcaCodes[ri]?D.rcaCodes[ri]+' - ':'')+D.rcas[ri];
 
 /* períodos: mês atual (último mês da base), trimestre, semestre e ano */
@@ -886,7 +886,7 @@ function renderRank(){
   $('rBody').innerHTML=show.length?show.map((x,i)=>{const c=x.c,s=gStatusLista(c),ri=topRca(c,V.pred);
     return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${i+1}</td>
     <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>
-    <td class="small">${ri===null?'—':esc(D.rcas[ri])}</td>
+    <td class="small">${ri===null?'—':esc(rcaTxt(ri))}</td>
     <td><div class="stack"><span class="pill ${s.cls}">${esc(s.txt)}</span>${credPill(c)}</div></td>
     <td class="r num"><b>${IND?R0(x.v/nm):R0(x.v)}</b></td><td class="r num">${gMediaJz(c)}</td>
     ${nm>1?`<td><span class="dots" title="${x.months} de ${nm} meses">${ix.map(k=>`<i class="${x.mon[k]>0?'on':''}"></i>`).join('')}</span> <span class="small muted">${x.months}/${nm}</span></td>`:''}
@@ -1002,7 +1002,7 @@ function renderRota(){
   $('rtBody').innerHTML=list.length?list.slice(0,1500).map(({c,e})=>{const s=jzStatus(c),ref=!c.atende?refJazam(c.ramo,ix):null;
     const fs=[...new Set(c.links.filter(l=>ix.some(k=>l.m[k]>0)).map(l=>l.f))].filter(f=>isJ(f)||isC(f)||isA(f)||isM(f));
     return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${e&&e.seq!=null?e.seq:'–'}</td>
-    <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>${ri===null?`<td class="small">${e&&e.ri>=0?esc(D.rcas[e.ri]):'–'}</td>`:''}
+    <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>${ri===null?`<td class="small">${e&&e.ri>=0?esc(rcaTxt(e.ri)):'–'}</td>`:''}
     <td><div class="stack"><span class="pill ${s.cls}">${esc(s.txt)}</span>${credPill(c)}${gPosPill(c)}</div></td><td>${planoPill(c)||'<span class="muted small">—</span>'}</td>
     <td>${fs.map(f=>`<span class="tag ${fornCls(f)}">${esc(fornName(f))}</span>`).join('')||'<span class="muted small">outras</span>'}</td>
     <td class="r num">${R0(sum(ix.map(k=>c.tot[k]))/3)}</td><td class="r num">${R0(sum(ix.map(k=>c.jz[k])))}</td>
@@ -1331,10 +1331,10 @@ function renderCidadeDet(L){
    <div class="scroll"><table class="ftbl"><thead><tr><th>RCA</th><th>Supervisão</th><th class="r">Clientes sem Jazam</th><th class="r">Oportunidade</th></tr></thead><tbody>
    ${rcas.map(r=>{const si=mainSup(r.ri);return `<tr><td>${esc(D.rcas[r.ri])}</td><td class="small">${si>=0?esc(D.sups[si]):''}</td><td class="r num">${int.format(r.n)}</td><td class="r num">${R0(r.op)}</td></tr>`}).join('')}</tbody></table></div>
    <div class="scroll clickrows"><table class="ftbl"><thead><tr><th>Clientes sem Jazam (clique para abrir)</th><th>RCA</th><th class="r">Cory</th><th class="r">Arcor+Bagley</th><th class="r">Mondelez</th><th class="r">Compra total</th></tr></thead><tbody>
-   ${cli.slice(0,40).map(x=>`<tr data-ci="${x.c.i}" tabindex="0"><td><b>${esc(x.c.name)}</b><br><span class="muted small">${x.c.code} · ${esc(x.c.ramo)}</span></td><td class="small">${x.ri!==null?esc(D.rcas[x.ri]):''}</td><td class="r num">${x.cy?R0(x.cy):'–'}</td><td class="r num">${x.ar?R0(x.ar):'–'}</td><td class="r num">${x.md?R0(x.md):'–'}</td><td class="r num">${R0(x.tot)}</td></tr>`).join('')}</tbody></table></div>
+   ${cli.slice(0,40).map(x=>`<tr data-ci="${x.c.i}" tabindex="0"><td><b>${esc(x.c.name)}</b><br><span class="muted small">${x.c.code} · ${esc(x.c.ramo)}</span></td><td class="small">${x.ri!==null?esc(rcaTxt(x.ri)):''}</td><td class="r num">${x.cy?R0(x.cy):'–'}</td><td class="r num">${x.ar?R0(x.ar):'–'}</td><td class="r num">${x.md?R0(x.md):'–'}</td><td class="r num">${R0(x.tot)}</td></tr>`).join('')}</tbody></table></div>
    ${cli.length>40?`<span class="small muted">Mostrando 40 de ${cli.length} clientes. A exportação leva todos.</span>`:''}
    ${o.cliJz.length?`<div class="scroll clickrows"><table class="ftbl"><thead><tr><th>Clientes que compraram Jazam (clique para abrir)</th><th>RCA</th><th class="r">Venda Jazam ${perLabel(st.per,true)}</th><th class="r">Compra total</th></tr></thead><tbody>
-   ${[...o.cliJz].sort((a,b)=>b.jz-a.jz).slice(0,40).map(x=>`<tr data-ci="${x.c.i}" tabindex="0"><td><b>${esc(x.c.name)}</b><br><span class="muted small">${x.c.code} · ${esc(x.c.ramo)}</span></td><td class="small">${x.ri!==null?esc(D.rcas[x.ri]):''}</td><td class="r num"><b>${R0(x.jz)}</b></td><td class="r num">${R0(x.tot)}</td></tr>`).join('')}</tbody></table></div>
+   ${[...o.cliJz].sort((a,b)=>b.jz-a.jz).slice(0,40).map(x=>`<tr data-ci="${x.c.i}" tabindex="0"><td><b>${esc(x.c.name)}</b><br><span class="muted small">${x.c.code} · ${esc(x.c.ramo)}</span></td><td class="small">${x.ri!==null?esc(rcaTxt(x.ri)):''}</td><td class="r num"><b>${R0(x.jz)}</b></td><td class="r num">${R0(x.tot)}</td></tr>`).join('')}</tbody></table></div>
    ${o.cliJz.length>40?`<span class="small muted">Mostrando 40 de ${o.cliJz.length} clientes com Jazam.</span>`:''}`:''}`;
 }
 
@@ -1396,7 +1396,7 @@ function renderEqTop(){
     <div class="scroll"><table><thead><tr><th>#</th><th>Cliente</th><th>RCA</th><th class="r">Compra na equipe · média/mês</th><th>Compra doce? · média/mês</th><th class="r">Cory · média/mês</th><th class="r">Arcor+Bagley · média/mês</th><th class="r">Mondelez · média/mês</th><th class="r">Jazam · média/mês</th><th>Comparativo</th><th>Plano</th></tr></thead>
     <tbody>${rows.length?rows.map(x=>{const c=x.c,[pc,pt]=ET_CLS[x.cls];return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${x.pos}</td>
       <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>
-      <td class="small">${esc(D.rcas[x.ri])}</td><td class="r num"><b>${R0(x.v/nm)}</b></td>
+      <td class="small">${esc(rcaTxt(x.ri))}</td><td class="r num"><b>${R0(x.v/nm)}</b></td>
       <td>${x.doce>0?'<b>Sim</b> · '+R0(x.doce/nm):'<span class="muted">Não</span>'}</td>
       <td class="r num">${cel(x.cy/nm)}</td><td class="r num">${cel(x.ar/nm)}</td><td class="r num">${cel(x.md/nm)}</td><td class="r num">${cel(x.jz/nm)}</td>
       <td><div class="stack"><span class="pill ${pc}">${pt}</span>${credPill(c)}</div></td>
@@ -1489,7 +1489,7 @@ function renderVendas(){
   const show=st.vAll?ops.slice(0,600):ops.slice(0,30),cel=v=>v?R0(v):'–';
   $('vdBody').innerHTML=show.length?show.map((x,i)=>{const c=x.c,s=jzStatus(c);return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${i+1}</td>
     <td class="cli"><b>${esc(c.name)}</b><small>${c.code} · ${esc(c.city)} · ${esc(c.ramo)}</small></td>
-    <td class="small">${x.ri!=null?esc(D.rcas[x.ri]):'—'}</td><td class="r num"><b>${R0(x.doce)}</b></td>
+    <td class="small">${x.ri!=null?esc(rcaTxt(x.ri)):'—'}</td><td class="r num"><b>${R0(x.doce)}</b></td>
     <td class="r num">${cel(x.cy)}</td><td class="r num">${cel(x.ar)}</td><td class="r num">${cel(x.md)}</td><td class="r num">${R0(x.tot)}</td>
     <td class="small">${x.meses}/${ix.length}</td>
     <td><div class="stack"><span class="pill ${s.cls}">${esc(s.txt)}</span>${credPill(c)}</div></td>
