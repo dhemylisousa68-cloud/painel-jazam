@@ -880,8 +880,8 @@ function renderRank(){
   $('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`).join('');
   const secH=(st.view==='bomb'||st.view==='bomat'||st.view==='prim')?'Indústrias no período':'Média Jazam por mês com compra';
   /* venda Jazam de cada cliente em todas as abas (na aba Jazam ela já é a métrica principal) */
-  const colJz=st.view!=='jazam',indCol=(st.view==='bomb'||st.view==='bomat'||st.view==='prim');const IND=st.view==='cory'||st.view==='arcor'||st.view==='mdlz';
-  $('rHead').innerHTML=`<tr><th>#</th><th>Cliente</th><th>RCA</th><th>Situação</th><th class="r">${IND?'Média de compra '+esc(V.metric):esc(V.metric)+' '+perLabel(st.per,true)}</th><th class="r">Média Jazam/mês (trim.)</th>${nm>1?'<th>Meses c/ compra</th>':''}<th>Jan–${MES[M-1]}</th>${colJz?`<th class="r">Venda Jazam ${perLabel(st.per,true)}</th>`:''}${indCol?`<th class="r">${secH}</th>`:''}<th>Plano</th></tr>`;
+  const colJz=st.view!=='jazam',indCol=(st.view==='bomb'||st.view==='bomat'||st.view==='prim');const IND=st.view==='cory'||st.view==='arcor'||st.view==='mdlz'||st.view==='doce';
+  $('rHead').innerHTML=`<tr><th>#</th><th>Cliente</th><th>RCA</th><th>Situação</th><th class="r">${IND?(st.view==='doce'?'Média de compra de doce':'Média de compra '+esc(V.metric)):esc(V.metric)+' '+perLabel(st.per,true)}</th><th class="r">Média Jazam/mês (trim.)</th>${nm>1?'<th>Meses c/ compra</th>':''}<th>Jan–${MES[M-1]}</th>${colJz?`<th class="r">Venda Jazam ${perLabel(st.per,true)}</th>`:''}${indCol?`<th class="r">${secH}</th>`:''}<th>Plano</th></tr>`;
   const show=st.all?L.ranked.slice(0,600):top20;
   $('rBody').innerHTML=show.length?show.map((x,i)=>{const c=x.c,s=gStatusLista(c),ri=topRca(c,V.pred);
     return `<tr data-ci="${c.i}" tabindex="0"><td class="pos">${i+1}</td>
@@ -1583,7 +1583,7 @@ function renderTabs(){setTimeout(renderHomebar,0);
   $('tabs').innerHTML=TABS.filter(t=>t[0]!=='g'&&GRUPO_DE[t[0]]===st.grp).map(t=>`<button class="tab" role="tab" data-v="${t[0]}" aria-selected="${st.view===t[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}</span></button>`).join('');
 }
 function renderPer(){$('fPer').innerHTML=['mes','tri','sem','ano'].map(p=>`<button type="button" data-p="${p}" aria-pressed="${st.per===p}">${perLabel(p)}</button>`).join('')+calBtn()}
-const prSt={fam:'',fil:0,q:'',soEst:false};
+const prSt={fam:'',fil:0,q:'',soEst:false,cv:''};document.addEventListener('change',e=>{if(e.target.id==='prCv'){prSt.cv=e.target.value;renderProdutos()}});
 const PR_ORD=['Coloreti','Ducrem','Amendoim','Paçoquita','Chocomais','Crocante','Granulado','Pingo de Leite','Tetop','Molecão','Bombom','Outros'];
 function prodData(){
   if(!MIX||!MIX.prods)return null;
@@ -1599,7 +1599,7 @@ function prFiltered(){
   const all=prodData();if(!all)return null;
   const fils=prSt.fil?[prSt.fil]:[3,9,11],q=prSt.q.trim().toLowerCase();
   const has=p=>fils.some(f=>p.e[f]&&p.e[f][0]>0);
-  return {all,fils,base:all.filter(p=>(!prSt.soEst||has(p))&&(!q||(p.cod+' '+p.nome).toLowerCase().includes(q))),has};
+  return {all,fils,base:all.filter(p=>(!prSt.cv||(prSt.cv==='S'?!p.cv:p.cv===prSt.cv))&&(!prSt.soEst||has(p))&&(!q||(p.cod+' '+p.nome).toLowerCase().includes(q))),has};
 }
 function renderProdutos(){
   const d=prFiltered();
@@ -1616,7 +1616,7 @@ function renderProdutos(){
   $('prCats').innerHTML=`<button type="button" class="prcat" data-prfam="" aria-pressed="${prSt.fam===''}"><span>Todas</span><span class="n">${base.length}</span></button>`+fams.map(f=>`<button type="button" class="prcat" data-prfam="${esc(f)}" aria-pressed="${prSt.fam===f}"><span>${esc(f)}</span><span class="n">${cnt.get(f)}</span></button>`).join('');
   const list=base.filter(p=>!prSt.fam||p.fam===prSt.fam).sort((a,b)=>{const ia=PR_ORD.indexOf(a.fam),ib=PR_ORD.indexOf(b.fam);return (ia<0?99:ia)-(ib<0?99:ib)||a.nome.localeCompare(b.nome,'pt-BR')});
   const one=fils.length===1;
-  $('prHead').innerHTML='<tr><th>Produto</th><th>Categoria</th><th>Curva</th>'+fils.map(f=>`<th class="r">Filial ${f}</th>`).join('')+(one?'<th>Situação</th>':'')+'</tr>';
+  $('prHead').innerHTML='<tr><th>Produto</th><th>Categoria</th><th>Curva<br><select id="prCv" aria-label="Filtrar curva" style="margin-top:4px;font:inherit;font-size:12px;padding:2px 4px;text-transform:none;letter-spacing:0">'+[['','Todas'],['A','Curva A'],['B','Curva B'],['C','Curva C'],['S','Sem curva']].map(([k,n])=>'<option value="'+k+'"'+(prSt.cv===k?' selected':'')+'>'+n+'</option>').join('')+'</select></th>'+fils.map(f=>`<th class="r">Filial ${f}</th>`).join('')+(one?'<th>Situação</th>':'')+'</tr>';
   $('prBody').innerHTML=list.map(p=>`<tr><td><b>${esc(p.cod)}</b> · ${esc(p.nome)}<br><span class="muted small">${esc(p.emb)}</span></td><td><span class="tag j">${esc(p.fam)}</span></td><td>${p.cv?`<span class="pill cv-${p.cv}">Curva ${p.cv}</span>`:'<span class="muted small">Sem curva</span>'}</td>${fils.map(f=>`<td class="r num">${stk(p.e[f])}</td>`).join('')}${one?`<td>${pill(p)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${3+fils.length+(one?1:0)}" class="empty">Nenhum produto com esse filtro.</td></tr>`;
   $('prNote').textContent=`${list.length} produto(s)${prSt.fam?' em '+prSt.fam:''}${prSt.fil?' · filial '+prSt.fil:''}. Estoque em caixas e unidades, posição do arquivo de estoque ligado ao painel (${dt}).`;
 }
